@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAG Position Dashboard — BLE Trilateration Gateway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="scanline"></div>
+
+  <nav class="topbar">
+    <div class="topbar-left">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+          <path d="M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>
+        </svg>
+      </div>
+      <span class="brand">BLE TRILATERATION GATEWAY</span>
+    </div>
+    <div class="topbar-right">
+      <div class="gw-status" id="gw-status">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">OFFLINE</span>
+      </div>
+      <div class="divider-v"></div>
+      <span class="uptime-label">UPTIME</span>
+      <span class="uptime-val" id="uptime">00:00:00</span>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- STAT CARDS -->
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon ic-blue">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">ACTIVE TAGS</div>
+          <div class="stat-val" id="v-tags">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon ic-green">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">PACKETS RX</div>
+          <div class="stat-val" id="v-pkt">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon ic-amber">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">POSITIONS CALC</div>
+          <div class="stat-val" id="v-pos">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon ic-purple">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6l11 6 11-6M1 6v12l11 6M1 6L12 0l11 6M23 6v12l-11 6M12 12v12"/></svg>
+        </div>
+        <div>
+          <div class="stat-label">STATIONS ONLINE</div>
+          <div class="stat-val" id="v-stn">0<span style="font-size:12px;color:#666">/3</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATION CARDS + MAP -->
+    <section class="mid-row">
+      <div class="station-panel">
+        <div class="panel-head">STATION STATUS</div>
+        <div class="station-cards" id="stn-cards">
+          <div class="stn-card" id="stn0">
+            <div class="stn-top">
+              <div class="stn-num">S1</div>
+              <div class="stn-info">
+                <div class="stn-name">STATION 1</div>
+                <div class="stn-mac" id="s0-mac">68:25:DD:FD:2E:44</div>
+              </div>
+              <div class="stn-badge waiting" id="s0-badge">WAIT</div>
+            </div>
+            <div class="stn-metrics">
+              <div class="metric"><span class="mlbl">RSSI</span><span class="mval" id="s0-rssi">—</span></div>
+              <div class="metric"><span class="mlbl">DIST</span><span class="mval" id="s0-dist">—</span></div>
+              <div class="metric"><span class="mlbl">PKT</span><span class="mval" id="s0-pkt">0</span></div>
+            </div>
+            <div class="stn-bar-wrap"><div class="stn-bar" id="s0-bar" style="width:0%"></div></div>
+          </div>
+
+          <div class="stn-card" id="stn1">
+            <div class="stn-top">
+              <div class="stn-num s2">S2</div>
+              <div class="stn-info">
+                <div class="stn-name">STATION 2</div>
+                <div class="stn-mac" id="s1-mac">AA:BB:CC:DD:EE:01</div>
+              </div>
+              <div class="stn-badge waiting" id="s1-badge">WAIT</div>
+            </div>
+            <div class="stn-metrics">
+              <div class="metric"><span class="mlbl">RSSI</span><span class="mval" id="s1-rssi">—</span></div>
+              <div class="metric"><span class="mlbl">DIST</span><span class="mval" id="s1-dist">—</span></div>
+              <div class="metric"><span class="mlbl">PKT</span><span class="mval" id="s1-pkt">0</span></div>
+            </div>
+            <div class="stn-bar-wrap"><div class="stn-bar s2" id="s1-bar" style="width:0%"></div></div>
+          </div>
+
+          <div class="stn-card" id="stn2">
+            <div class="stn-top">
+              <div class="stn-num s3">S3</div>
+              <div class="stn-info">
+                <div class="stn-name">STATION 3</div>
+                <div class="stn-mac" id="s2-mac">FF:EE:DD:CC:BB:02</div>
+              </div>
+              <div class="stn-badge waiting" id="s2-badge">WAIT</div>
+            </div>
+            <div class="stn-metrics">
+              <div class="metric"><span class="mlbl">RSSI</span><span class="mval" id="s2-rssi">—</span></div>
+              <div class="metric"><span class="mlbl">DIST</span><span class="mval" id="s2-dist">—</span></div>
+              <div class="metric"><span class="mlbl">PKT</span><span class="mval" id="s2-pkt">0</span></div>
+            </div>
+            <div class="stn-bar-wrap"><div class="stn-bar s3" id="s2-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2D POSITION MAP -->
+      <div class="map-panel">
+        <div class="panel-head">2D POSITION MAP <span class="map-scale">(10m × 10m)</span></div>
+        <div class="map-area">
+          <canvas id="map-canvas" width="320" height="280"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TERMINAL LOG -->
+    <section class="log-section">
+      <div class="panel-head">
+        GATEWAY TERMINAL
+        <div class="log-controls">
+          <label class="chk-wrap"><input type="checkbox" id="autoscroll" checked /><span>Auto-scroll</span></label>
+          <button class="btn-sm" onclick="clearLog()">Clear log</button>
+        </div>
+      </div>
+      <div class="terminal" id="terminal"></div>
+    </section>
+
+    <!-- CONTROLS -->
+    <section class="ctrl-section">
+      <div class="ctrl-left">
+        <button class="btn-main" id="btn-run" onclick="toggleRun()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Start Gateway
+        </button>
+        <button class="btn-ghost" onclick="clearAll()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          Clear All
+        </button>
+      </div>
+      <div class="ctrl-right">
+        <span class="ctrl-label">PACKET RATE</span>
+        <input type="range" id="spd" min="100" max="2000" value="500" step="100" oninput="setSpeed(this.value)" />
+        <span class="ctrl-val" id="spd-val">500ms</span>
+      </div>
+    </section>
+
+    <!-- POSITION TABLE -->
+    <section class="table-section">
+      <div class="panel-head">
+        TAG POSITION TABLE
+        <span class="rec-count" id="rec-count">0 records</span>
+      </div>
+      <div class="table-wrap">
+        <table id="pos-table">
+          <thead>
+            <tr>
+              <th style="width:5%">#</th>
+              <th style="width:12%">TAG ID</th>
+              <th style="width:20%">POSITION (X, Y)</th>
+              <th style="width:12%">DIST S1</th>
+              <th style="width:12%">DIST S2</th>
+              <th style="width:12%">DIST S3</th>
+              <th style="width:15%">TIMESTAMP</th>
+              <th style="width:12%">STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="pos-tbody">
+            <tr class="empty-row">
+              <td colspan="8">
+                <div class="empty-state">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                  <span>Waiting for data from 3 Stations...</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>BLE Trilateration Gateway Dashboard</span>
+      <span class="footer-sep">·</span>
+      <span>C++ Backend · HTML/JS Frontend · GitHub Pages</span>
+      <span class="footer-sep">·</span>
+      <span id="footer-time"></span>
+    </footer>
+
+  </main>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
